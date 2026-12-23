@@ -42,4 +42,8 @@ inputs = {
   node_os        = local.env.karpenter.node_os
   capacity_types = local.env.karpenter.capacity_types
   cpu_limit      = local.env.karpenter.cpu_limit
+
+  # Optional per env: fall back to the module defaults when env.hcl does not set them.
+  disruption_budgets = try(local.env.karpenter.disruption_budgets, [{ nodes = "10%" }])
+  critical_pool      = try(local.env.karpenter.critical_pool, {})
 }
