@@ -1,0 +1,58 @@
+# Scale a PHP web tier on request rate per pod instead of CPU.
+#
+# php-fpm workers block on I/O (database, Redis, HTTP calls), so CPU stays low
+# while requests queue up behind busy workers. Requests per second per pod is
+# the signal that tracks saturation: pick the target from a load test as the
+# rate at which p95 latency starts to rise, minus headroom.
+#
+# The cron trigger keeps a floor during the market's working day (bookings are
+# made in local business hours) so the first morning spike does not wait for
+# new nodes. KEDA uses the highest replica count any trigger asks for.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: web
+  namespace: booking
+spec:
+  scaleTargetRef:
+    name: web
+  minReplicaCount: 3
+  maxReplicaCount: 60
+  pollingInterval: 15
+  cooldownPeriod: 300
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - { type: Percent, value: 100, periodSeconds: 30 }
+        scaleDown:
+          # Traffic is spiky around the hour; do not drop pods on every dip.
+          stabilizationWindowSeconds: 300
+          policies:
+            - { type: Percent, value: 20, periodSeconds: 60 }
+  triggers:
+    - type: datadog
+      metricType: AverageValue
+      authenticationRef:
+        kind: ClusterTriggerAuthentication
+        name: datadog
+      metadata:
+        query: "sum:trace.http.request.hits{service:web,env:prod}.as_rate()"
+        queryValue: "40"           # target requests/s per pod
+        queryAggregator: "max"
+        age: "90"
+        timeWindowOffset: "30"     # Datadog metrics land ~30s late
+        metricUnavailableValue: "0"
+    - type: cron
+      metadata:
+        timezone: Europe/Madrid
+        start: "0 7 * * 1-5"
+        end: "0 21 * * 1-5"
+        desiredReplicas: "8"
+    # CPU stays as a backstop for CPU-bound paths (PDF rendering, image resize).
+    - type: cpu
+      metricType: Utilization
+      metadata:
+        value: "75"

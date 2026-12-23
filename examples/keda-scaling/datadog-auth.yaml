@@ -1,0 +1,19 @@
+# Cluster-wide credentials for the KEDA Datadog scaler. The Secret itself is
+# created by External Secrets (or by hand in a lab) in the keda namespace:
+#   kubectl -n keda create secret generic datadog-keda \
+#     --from-literal=apiKey=... --from-literal=appKey=... --from-literal=datadogSite=datadoghq.eu
+apiVersion: keda.sh/v1alpha1
+kind: ClusterTriggerAuthentication
+metadata:
+  name: datadog
+spec:
+  secretTargetRef:
+    - parameter: apiKey
+      name: datadog-keda
+      key: apiKey
+    - parameter: appKey
+      name: datadog-keda
+      key: appKey
+    - parameter: datadogSite
+      name: datadog-keda
+      key: datadogSite

@@ -1,0 +1,34 @@
+# Scale queue consumers on backlog, down to zero when the queue is empty.
+# The worker's ServiceAccount has an EKS Pod Identity association with
+# sqs:GetQueueAttributes on this queue; KEDA reads it with the workload's
+# identity (identityOwner: workload), so the operator holds no AWS rights.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: notifications-sqs
+  namespace: booking
+spec:
+  podIdentity:
+    provider: aws
+    identityOwner: workload
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: notifications-worker
+  namespace: booking
+spec:
+  scaleTargetRef:
+    name: notifications-worker
+  minReplicaCount: 0
+  maxReplicaCount: 30
+  cooldownPeriod: 600
+  triggers:
+    - type: aws-sqs-queue
+      authenticationRef:
+        name: notifications-sqs
+      metadata:
+        queueURL: https://sqs.eu-west-1.amazonaws.com/222222222222/appointment-reminders
+        queueLength: "50"          # messages per replica
+        awsRegion: eu-west-1
+        scaleOnInFlight: "true"

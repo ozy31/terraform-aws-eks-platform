@@ -291,6 +291,14 @@ terraform init
 terraform apply -var 'api_allowed_cidrs=["203.0.113.10/32"]'
 ```
 
+### Autoscaling workloads
+
+`examples/keda-scaling/` has KEDA manifests for the patterns this platform is
+built for: a PHP web tier scaled on Datadog requests/s per pod with a
+business-hours floor in the market's time zone, and an SQS worker that scales
+to zero using the workload's Pod Identity. They are validated in CI against the
+KEDA CRD schemas.
+
 ### Operating notes
 
 - **Upgrades.** Bump `kubernetes_version` in `env.hcl` one minor at a time; the
