@@ -1,0 +1,52 @@
+{{- with .Values.criticalPool }}
+{{- if .enabled }}
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: critical
+spec:
+  # Pods that tolerate the taint could also fit the default pool; the weight makes
+  # Karpenter try this one first for them.
+  weight: 50
+  template:
+    metadata:
+      labels:
+        node.kubernetes.io/role: workload
+        workload-class: critical
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: {{ $.Values.nodeClass.name }}
+      expireAfter: {{ .expireAfter }}
+      taints:
+        - key: workload-class
+          value: critical
+          effect: NoSchedule
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["on-demand"]
+        - key: kubernetes.io/arch
+          operator: In
+          values: {{ toJson .architectures }}
+        - key: kubernetes.io/os
+          operator: In
+          values: ["linux"]
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: {{ toJson .instanceCategories }}
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: [{{ .instanceGenerationGreaterThan | quote }}]
+  limits:
+    cpu: {{ .cpuLimit | quote }}
+    memory: {{ .memoryLimit }}
+  disruption:
+    # Never repack running critical pods to save money; only remove empty nodes.
+    consolidationPolicy: WhenEmpty
+    consolidateAfter: {{ .consolidateAfter }}
+    budgets:
+      - nodes: "1"
+{{- end }}
+{{- end }}

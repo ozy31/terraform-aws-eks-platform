@@ -117,6 +117,12 @@ jobs:
             --set clusterName=ci --set nodeRole=ci-node-role
           helm template ci modules/karpenter/charts/karpenter-resources \
             --set clusterName=ci --set nodeRole=ci-node-role --set nodeClass.os=bottlerocket >/dev/null
+          helm template ci modules/karpenter/charts/karpenter-resources \
+            --set clusterName=ci --set nodeRole=ci-node-role --set criticalPool.enabled=true \
+            | grep -q 'name: critical'
+          helm template ci modules/karpenter/charts/karpenter-resources \
+            --set clusterName=ci --set nodeRole=ci-node-role \
+            | { ! grep -q 'name: critical'; }
 
   security:
     name: trivy config scan

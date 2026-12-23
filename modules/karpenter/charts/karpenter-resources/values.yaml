@@ -29,3 +29,17 @@ nodePool:
   consolidateAfter: 1m
   disruptionBudgets:
     - nodes: "10%"
+
+# Optional on-demand pool for workloads that must not run on spot. Tainted; pods opt in.
+criticalPool:
+  enabled: false
+  architectures:
+    - amd64
+  instanceCategories:
+    - m
+    - c
+  instanceGenerationGreaterThan: "5"
+  cpuLimit: "200"
+  memoryLimit: 800Gi
+  expireAfter: 720h
+  consolidateAfter: 10m

@@ -34,6 +34,7 @@ Requires a configured `helm` provider pointing at the cluster.
 | `consolidate_after` | How long a node must be consolidatable before Karpenter acts on it. | `string` | `"1m"` | no |
 | `expire_after` | Maximum node lifetime; forces regular node rotation onto fresh AMIs. | `string` | `"720h"` | no |
 | `disruption_budgets` | Karpenter disruption budgets for the default NodePool. | `list(object({...})` | `[{ nodes = "10%" }]` | no |
+| `critical_pool` | Optional on-demand NodePool, tainted `workload-class=critical:NoSchedule`, consolidated only when empty. Pods opt in with a toleration and nodeSelector. | `object({...})` | `{}` (disabled) | no |
 | `tags` | Tags applied to AWS resources created by this module and to every EC2 instance Karpenter launches. | `map(string)` | `{}` | no |
 
 ### Outputs

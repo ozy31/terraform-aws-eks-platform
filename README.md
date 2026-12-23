@@ -300,6 +300,19 @@ terraform apply -var 'api_allowed_cidrs=["203.0.113.10/32"]'
 - **Karpenter CRDs.** The Karpenter chart installs its CRDs on first install only
   (Helm does not upgrade CRDs). Before a Karpenter minor upgrade, apply the CRDs from
   the `karpenter-crd` chart of the target version.
+- **Spot for most, on-demand where it hurts.** The default pool prefers spot. With
+  `critical_pool = { enabled = true }` a second, tainted on-demand pool appears for
+  workloads where a two-minute reclaim is not acceptable (payment or booking flows,
+  long queue jobs, singletons). A workload opts in with:
+
+  ```yaml
+  nodeSelector: { workload-class: critical }
+  tolerations:
+    - { key: workload-class, value: critical, effect: NoSchedule }
+  ```
+
+  That pool only consolidates empty nodes, so Karpenter never moves a running
+  critical pod just to save money.
 - **Destroy order.** Remove workloads (or the root Application) first so the AWS Load
   Balancer Controller and Karpenter can clean up the load balancers and instances
   they created, then `terragrunt run --all destroy`.
@@ -452,6 +465,7 @@ trivy configuration scan. Accepted trivy findings are listed with reasons in
 | `consolidate_after` | How long a node must be consolidatable before Karpenter acts on it. | `string` | `"1m"` | no |
 | `expire_after` | Maximum node lifetime; forces regular node rotation onto fresh AMIs. | `string` | `"720h"` | no |
 | `disruption_budgets` | Karpenter disruption budgets for the default NodePool. | `list(object({...})` | `[{ nodes = "10%" }]` | no |
+| `critical_pool` | Optional on-demand NodePool, tainted `workload-class=critical:NoSchedule`, consolidated only when empty. Pods opt in with a toleration and nodeSelector. | `object({...})` | `{}` (disabled) | no |
 | `tags` | Tags applied to AWS resources created by this module and to every EC2 instance Karpenter launches. | `map(string)` | `{}` | no |
 
 #### Outputs

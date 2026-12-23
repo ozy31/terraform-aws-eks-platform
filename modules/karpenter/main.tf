@@ -125,6 +125,17 @@ resource "helm_release" "karpenter_resources" {
       consolidateAfter              = var.consolidate_after
       disruptionBudgets             = local.disruption_budgets
     }
+
+    criticalPool = {
+      enabled                       = var.critical_pool.enabled
+      architectures                 = var.architectures
+      instanceCategories            = var.critical_pool.instance_categories
+      instanceGenerationGreaterThan = tostring(var.instance_generation_greater_than)
+      cpuLimit                      = tostring(var.critical_pool.cpu_limit)
+      memoryLimit                   = var.critical_pool.memory_limit
+      expireAfter                   = var.expire_after
+      consolidateAfter              = var.critical_pool.consolidate_after
+    }
   })]
 
   depends_on = [helm_release.karpenter]

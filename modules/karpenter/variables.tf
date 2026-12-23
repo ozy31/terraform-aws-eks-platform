@@ -124,6 +124,29 @@ variable "disruption_budgets" {
   default = [{ nodes = "10%" }]
 }
 
+variable "critical_pool" {
+  description = <<-EOT
+    Optional second NodePool for workloads that must not run on spot (checkout and booking paths,
+    queue consumers with long jobs, singletons). On-demand only, tainted so nothing lands there by
+    accident: pods opt in with a toleration for workload-class=critical:NoSchedule and a nodeSelector
+    on workload-class=critical. Consolidation only removes empty nodes, so running pods are not moved
+    to save money.
+  EOT
+  type = object({
+    enabled             = optional(bool, false)
+    instance_categories = optional(list(string), ["m", "c"])
+    cpu_limit           = optional(number, 200)
+    memory_limit        = optional(string, "800Gi")
+    consolidate_after   = optional(string, "10m")
+  })
+  default = {}
+
+  validation {
+    condition     = var.critical_pool.cpu_limit > 0
+    error_message = "critical_pool.cpu_limit must be greater than 0."
+  }
+}
+
 variable "tags" {
   description = "Tags applied to AWS resources created by this module and to every EC2 instance Karpenter launches."
   type        = map(string)
