@@ -80,6 +80,9 @@ module "eks" {
           ENABLE_PREFIX_DELEGATION = "true"
           WARM_PREFIX_TARGET       = "1"
         }
+        # Kubernetes NetworkPolicy enforced by the VPC CNI's eBPF agent, so workloads can
+        # ship default-deny policies without installing Calico or Cilium.
+        enableNetworkPolicy = tostring(var.enable_network_policy)
       })
     }
     eks-pod-identity-agent = {

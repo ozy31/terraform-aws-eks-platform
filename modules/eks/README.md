@@ -26,6 +26,7 @@ EKS cluster wrapping [`terraform-aws-modules/eks/aws`](https://registry.terrafor
 | `readonly_principal_arns` | IAM role/user ARNs granted cluster-wide read-only access through EKS access entries. | `list(string)` | `[]` | no |
 | `enable_cluster_creator_admin_permissions` | Grant the identity running Terraform cluster-admin. Handy for bootstrap; prefer explicit admin_principal_arns for long-lived clusters. | `bool` | `false` | no |
 | `kms_key_administrators` | IAM ARNs allowed to administer the KMS key used for secrets envelope encryption. Defaults to the caller identity. | `list(string)` | `[]` | no |
+| `enable_network_policy` | Enforce Kubernetes NetworkPolicy with the VPC CNI network policy agent (eBPF). Without it, NetworkPolicy objects are accepted but ignored. | `bool` | `true` | no |
 | `enabled_log_types` | Control plane log types shipped to CloudWatch. | `list(string)` | `["api", "audit", "authenticator"]` | no |
 | `cloudwatch_log_retention_in_days` | Retention for the control plane CloudWatch log group. | `number` | `90` | no |
 | `deletion_protection` | Enable EKS cluster deletion protection. Strongly recommended for production clusters. | `bool` | `false` | no |

@@ -125,7 +125,7 @@ jobs:
             | { ! grep -q 'name: critical'; }
 
   keda-examples:
-    name: kubeconform (examples/keda-scaling)
+    name: kubeconform (examples)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -140,7 +140,7 @@ jobs:
           kubeconform -strict -summary \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            examples/keda-scaling/*.yaml
+            examples/keda-scaling/*.yaml examples/network-policy/*.yaml
 
   security:
     name: trivy config scan

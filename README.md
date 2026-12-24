@@ -321,6 +321,12 @@ KEDA CRD schemas.
 
   That pool only consolidates empty nodes, so Karpenter never moves a running
   critical pod just to save money.
+- **Network policy.** The VPC CNI enforces Kubernetes NetworkPolicy
+  (`enable_network_policy`, on by default), so no extra CNI is needed.
+  [`examples/network-policy/baseline.yaml`](examples/network-policy/baseline.yaml)
+  is the per-namespace starting point: default deny, DNS, the ALB and KEDA
+  in, database/cache and HTTPS out, and the Pod Identity agent address
+  that credentials depend on (IMDS stays blocked).
 - **Destroy order.** Remove workloads (or the root Application) first so the AWS Load
   Balancer Controller and Karpenter can clean up the load balancers and instances
   they created, then `terragrunt run --all destroy`.
@@ -424,6 +430,7 @@ trivy configuration scan. Accepted trivy findings are listed with reasons in
 | `readonly_principal_arns` | IAM role/user ARNs granted cluster-wide read-only access through EKS access entries. | `list(string)` | `[]` | no |
 | `enable_cluster_creator_admin_permissions` | Grant the identity running Terraform cluster-admin. Handy for bootstrap; prefer explicit admin_principal_arns for long-lived clusters. | `bool` | `false` | no |
 | `kms_key_administrators` | IAM ARNs allowed to administer the KMS key used for secrets envelope encryption. Defaults to the caller identity. | `list(string)` | `[]` | no |
+| `enable_network_policy` | Enforce Kubernetes NetworkPolicy with the VPC CNI network policy agent (eBPF). Without it, NetworkPolicy objects are accepted but ignored. | `bool` | `true` | no |
 | `enabled_log_types` | Control plane log types shipped to CloudWatch. | `list(string)` | `["api", "audit", "authenticator"]` | no |
 | `cloudwatch_log_retention_in_days` | Retention for the control plane CloudWatch log group. | `number` | `90` | no |
 | `deletion_protection` | Enable EKS cluster deletion protection. Strongly recommended for production clusters. | `bool` | `false` | no |

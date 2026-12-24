@@ -1,0 +1,76 @@
+# Baseline for an application namespace on this platform (enable_network_policy = true).
+# Applied per namespace, before the workloads: deny everything, then allow what every pod
+# needs. Each app adds its own allow rules on top (who may call it, what it may call).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: booking
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# DNS through CoreDNS in kube-system.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: booking
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+---
+# The ALB (IP target mode) reaches pods from the VPC CIDR, KEDA polls metrics from its namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-alb-and-keda
+  namespace: booking
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/component: web }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 10.30.0.0/16 }   # VPC CIDR of this environment (live/prod/env.hcl)
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: keda }
+      ports:
+        - { port: 8080, protocol: TCP }
+---
+# Database and cache in the data subnets, HTTPS to AWS APIs and partners. Pod Identity
+# credentials come from the node-local agent (169.254.170.23), which must stay reachable.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-data-and-https
+  namespace: booking
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/component: web }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock: { cidr: 10.30.0.0/16 }
+      ports:
+        - { port: 5432, protocol: TCP }
+        - { port: 6379, protocol: TCP }
+    - to:
+        - ipBlock: { cidr: 169.254.170.23/32 }
+      ports:
+        - { port: 80, protocol: TCP }
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 169.254.169.254/32]
+      ports:
+        - { port: 443, protocol: TCP }

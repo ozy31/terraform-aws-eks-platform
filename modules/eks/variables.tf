@@ -103,6 +103,12 @@ variable "addon_versions" {
   default     = {}
 }
 
+variable "enable_network_policy" {
+  description = "Enforce Kubernetes NetworkPolicy with the VPC CNI network policy agent (eBPF). Without it, NetworkPolicy objects are accepted but ignored."
+  type        = bool
+  default     = true
+}
+
 variable "tags" {
   description = "Tags applied to every resource created by this module."
   type        = map(string)
