@@ -25,6 +25,7 @@ Requires a configured `helm` provider pointing at the cluster.
 | `ami_alias_version` | AMI alias version for the EC2NodeClass (e.g. "latest" or a pinned "v20250715"). Pin in production and roll forward deliberately. | `string` | `"latest"` | no |
 | `node_volume_size_gib` | Size of the node data volume (root volume on AL2023, data volume on Bottlerocket). | `number` | `50` | no |
 | `capacity_types` | Capacity types the default NodePool may launch. With both, Karpenter prefers spot and falls back to on-demand. | `list(string)` | `["spot", "on-demand"]` | no |
+| `kubelet` | Optional kubelet settings for Karpenter nodes (EC2NodeClass `spec.kubelet`): `max_pods`, `system_reserved`, `kube_reserved`, `eviction_hard`, image GC thresholds. Unset fields keep AMI defaults. | `object` | `null` | no |
 | `architectures` | CPU architectures allowed in the default NodePool. | `list(string)` | `["amd64"]` | no |
 | `instance_categories` | EC2 instance categories allowed in the default NodePool. A wide set gives the spot allocator more pools to choose from. | `list(string)` | `["c", "m", "r"]` | no |
 | `instance_generation_greater_than` | Only allow instance generations strictly greater than this value. | `number` | `5` | no |

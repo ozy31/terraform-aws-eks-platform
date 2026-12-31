@@ -2,6 +2,18 @@ locals {
   service_account = "karpenter"
 
   # Drop unset optional attributes so the rendered NodePool only carries what was configured.
+  # Karpenter's field names, null fields dropped.
+  kubelet = var.kubelet == null ? null : {
+    for k, v in {
+      maxPods                     = var.kubelet.max_pods
+      systemReserved              = var.kubelet.system_reserved
+      kubeReserved                = var.kubelet.kube_reserved
+      evictionHard                = var.kubelet.eviction_hard
+      imageGCHighThresholdPercent = var.kubelet.image_gc_high_threshold_pct
+      imageGCLowThresholdPercent  = var.kubelet.image_gc_low_threshold_pct
+    } : k => v if v != null
+  }
+
   disruption_budgets = [
     for b in var.disruption_budgets : merge(
       { nodes = b.nodes },
@@ -110,6 +122,7 @@ resource "helm_release" "karpenter_resources" {
       os                = var.node_os
       amiAliasVersion   = var.ami_alias_version
       rootVolumeSizeGiB = var.node_volume_size_gib
+      kubelet           = local.kubelet
     }
 
     nodePool = {

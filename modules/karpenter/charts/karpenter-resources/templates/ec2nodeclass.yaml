@@ -41,6 +41,10 @@ spec:
         encrypted: true
         deleteOnTermination: true
     {{- end }}
+  {{- with .Values.nodeClass.kubelet }}
+  kubelet:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   {{- with .Values.tags }}
   tags:
     {{- toYaml . | nindent 4 }}

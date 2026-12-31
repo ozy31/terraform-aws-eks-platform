@@ -150,6 +150,9 @@ jobs:
           helm template ci modules/karpenter/charts/karpenter-resources \
             --set clusterName=ci --set nodeRole=ci-node-role \
             | { ! grep -q 'name: critical'; }
+          helm template ci modules/karpenter/charts/karpenter-resources \
+            --set clusterName=ci --set nodeRole=ci-node-role --set nodeClass.kubelet.maxPods=58 \
+            | grep -q 'maxPods: 58'
 
   keda-examples:
     name: kubeconform (examples)

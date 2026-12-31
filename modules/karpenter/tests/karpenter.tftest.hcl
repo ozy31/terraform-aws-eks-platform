@@ -143,3 +143,43 @@ run "rejects_bare_number" {
 
   expect_failures = [var.consolidate_after]
 }
+
+run "kubelet_unset_by_default" {
+  command = plan
+
+  assert {
+    condition     = yamldecode(helm_release.karpenter_resources.values[0]).nodeClass.kubelet == null
+    error_message = "No kubelet block unless configured."
+  }
+}
+
+run "kubelet_fields_renamed_and_nulls_dropped" {
+  command = plan
+
+  variables {
+    kubelet = {
+      system_reserved = { cpu = "100m", memory = "300Mi" }
+      eviction_hard   = { "memory.available" = "5%" }
+    }
+  }
+
+  assert {
+    condition     = yamldecode(helm_release.karpenter_resources.values[0]).nodeClass.kubelet.systemReserved.memory == "300Mi"
+    error_message = "system_reserved is rendered as systemReserved."
+  }
+
+  assert {
+    condition     = !contains(keys(local.kubelet), "maxPods")
+    error_message = "Unset fields are not rendered."
+  }
+}
+
+run "rejects_inverted_gc_thresholds" {
+  command = plan
+
+  variables {
+    kubelet = { image_gc_high_threshold_pct = 70, image_gc_low_threshold_pct = 80 }
+  }
+
+  expect_failures = [var.kubelet]
+}

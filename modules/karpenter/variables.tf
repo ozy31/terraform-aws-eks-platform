@@ -49,6 +49,32 @@ variable "node_volume_size_gib" {
   default     = 50
 }
 
+variable "kubelet" {
+  description = <<-EOT
+    Optional kubelet settings for Karpenter nodes (EC2NodeClass spec.kubelet). Unset fields keep
+    the AMI defaults. Reserve memory explicitly for dense nodes: without it a node under memory
+    pressure can OOM the kubelet before pods are evicted.
+  EOT
+  type = object({
+    max_pods                    = optional(number)
+    system_reserved             = optional(map(string))
+    kube_reserved               = optional(map(string))
+    eviction_hard               = optional(map(string))
+    image_gc_high_threshold_pct = optional(number)
+    image_gc_low_threshold_pct  = optional(number)
+  })
+  default = null
+
+  validation {
+    condition = var.kubelet == null || (
+      try(var.kubelet.image_gc_low_threshold_pct, null) == null ||
+      try(var.kubelet.image_gc_high_threshold_pct, null) == null ||
+      try(var.kubelet.image_gc_low_threshold_pct < var.kubelet.image_gc_high_threshold_pct, false)
+    )
+    error_message = "kubelet.image_gc_low_threshold_pct must be lower than image_gc_high_threshold_pct."
+  }
+}
+
 variable "capacity_types" {
   description = "Capacity types the default NodePool may launch. With both, Karpenter prefers spot and falls back to on-demand."
   type        = list(string)
