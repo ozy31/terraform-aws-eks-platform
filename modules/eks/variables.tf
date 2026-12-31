@@ -122,6 +122,12 @@ variable "support_type" {
   }
 }
 
+variable "zonal_shift_enabled" {
+  description = "Enable ARC zonal shift (and zonal autoshift eligibility) so traffic can be moved away from an impaired AZ without touching the cluster."
+  type        = bool
+  default     = true
+}
+
 variable "addon_versions" {
   description = "Optional pinned versions for EKS managed addons, keyed by addon name. Unpinned addons track the most recent version compatible with the cluster."
   type        = map(string)

@@ -349,6 +349,8 @@ KEDA CRD schemas.
   exists.
 - **IMDS hop limit 1.** Pods cannot reach node credentials. This is why the Load
   Balancer Controller gets `region` and `vpcId` explicitly.
+- **Zonal shift on.** ARC zonal shift is enabled so an impaired AZ can be drained of
+  load balancer traffic in minutes, without touching node groups or Karpenter.
 - **System node group tainted.** Only pods tolerating `CriticalAddonsOnly` (CoreDNS,
   Karpenter, EBS CSI controller) run on managed nodes. Everything else lands on
   Karpenter capacity, which is what makes consolidation effective.

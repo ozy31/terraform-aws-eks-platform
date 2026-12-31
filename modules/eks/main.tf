@@ -54,6 +54,10 @@ module "eks" {
     support_type = var.support_type
   }
 
+  zonal_shift_config = {
+    enabled = var.zonal_shift_enabled
+  }
+
   # Access entries only; aws-auth ConfigMap is not used.
   authentication_mode                      = "API"
   enable_cluster_creator_admin_permissions = var.enable_cluster_creator_admin_permissions
