@@ -358,6 +358,7 @@ KEDA CRD schemas.
 ```bash
 make fmt         # terraform fmt + terragrunt hcl fmt
 make validate    # init -backend=false + validate for every module and example, terragrunt input check
+make test        # terraform test per module: mocked providers, plan-only, no credentials
 make lint        # tflint (terraform + aws rulesets)
 make security    # trivy config scan, HIGH/CRITICAL
 make check       # all of the above, same as CI
@@ -367,7 +368,8 @@ make check       # all of the above, same as CI
 
 CI (`.github/workflows/ci.yml`) runs `terraform fmt -check`, `terragrunt hcl fmt --check`
 and `terragrunt hcl validate --inputs`, a `terraform init -backend=false && terraform validate`
-matrix over every module and the example, tflint, `helm lint` on the local chart, and a
+matrix over every module and the example, `terraform test` for the modules that have
+tests (mocked providers, so no AWS account is involved), tflint, `helm lint` on the local chart, and a
 trivy configuration scan. Accepted trivy findings are listed with reasons in
 `.trivyignore`.
 

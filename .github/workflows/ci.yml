@@ -74,6 +74,32 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: terraform validate
 
+  test:
+    name: terraform test (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - modules/vpc
+          - modules/eks
+          - modules/karpenter
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      - name: terraform init
+        working-directory: ${{ matrix.dir }}
+        run: terraform init -backend=false -input=false
+
+      # Mocked providers: plan-only, no AWS credentials needed.
+      - name: terraform test
+        working-directory: ${{ matrix.dir }}
+        run: terraform test
+
   tflint:
     name: tflint
     runs-on: ubuntu-latest
