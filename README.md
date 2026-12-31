@@ -375,6 +375,11 @@ tests (mocked providers, so no AWS account is involved), tflint, `helm lint` on 
 trivy configuration scan. Accepted trivy findings are listed with reasons in
 `.trivyignore`.
 
+## Runbooks
+
+- [EKS minor version upgrade](docs/runbooks/eks-upgrade.md)
+- [Pods stuck Pending / Karpenter not launching nodes](docs/runbooks/karpenter-pending-pods.md)
+
 ## Related
 
 - [`gitops-multicluster-dr`](https://github.com/ozy31/gitops-multicluster-dr) - Argo CD
