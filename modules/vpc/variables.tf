@@ -54,6 +54,17 @@ variable "enable_gateway_endpoints" {
   default     = true
 }
 
+variable "interface_endpoints" {
+  description = "Interface endpoint services to create in the private subnets, e.g. [\"ecr.api\", \"ecr.dkr\", \"sts\", \"logs\"]. Billed per AZ-hour and per GB, so empty by default."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for s in var.interface_endpoints : can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)*$", s)) && !startswith(s, "com.amazonaws")])
+    error_message = "interface_endpoints are service short names such as \"ecr.api\" or \"sts\", not full com.amazonaws.* names."
+  }
+}
+
 variable "tags" {
   description = "Tags applied to every resource created by this module."
   type        = map(string)

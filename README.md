@@ -406,6 +406,7 @@ trivy configuration scan. Accepted trivy findings are listed with reasons in
 | `enable_flow_logs` | Ship VPC flow logs to a dedicated CloudWatch log group. | `bool` | `true` | no |
 | `flow_logs_retention_in_days` | Retention for the VPC flow log CloudWatch log group. | `number` | `30` | no |
 | `enable_gateway_endpoints` | Create S3 and DynamoDB gateway endpoints on the private and intra route tables. Free, and keeps ECR layer pulls and S3 traffic off the NAT gateways. | `bool` | `true` | no |
+| `interface_endpoints` | Interface endpoint services to create in the private subnets, e.g. `["ecr.api", "ecr.dkr", "sts", "logs"]`. Billed per AZ-hour and per GB, so empty by default. | `list(string)` | `[]` | no |
 | `tags` | Tags applied to every resource created by this module. | `map(string)` | `{}` | no |
 
 #### Outputs

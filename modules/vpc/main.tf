@@ -79,18 +79,39 @@ locals {
       tags            = { Name = "${var.name}-${svc}" }
     }
   } : {}
+
+  # Interface endpoints cost per AZ-hour plus per GB, so they are opt-in. Worth it for
+  # private clusters with heavy ECR/STS traffic, or when egress must not leave the VPC.
+  interface_endpoints = {
+    for svc in var.interface_endpoints : replace(svc, ".", "_") => {
+      service             = svc
+      private_dns_enabled = true
+      tags                = { Name = "${var.name}-${svc}" }
+    }
+  }
+
+  endpoints = merge(local.gateway_endpoints, local.interface_endpoints)
 }
 
 module "endpoints" {
   source  = "terraform-aws-modules/vpc/aws//modules/vpc-endpoints"
   version = "6.7.3"
 
-  create = length(local.gateway_endpoints) > 0
+  create = length(local.endpoints) > 0
 
-  vpc_id    = module.vpc.vpc_id
-  endpoints = local.gateway_endpoints
+  vpc_id     = module.vpc.vpc_id
+  endpoints  = local.endpoints
+  subnet_ids = module.vpc.private_subnets
 
-  create_security_group = false
+  create_security_group      = length(local.interface_endpoints) > 0
+  security_group_name_prefix = "${var.name}-vpce-"
+  security_group_description = "HTTPS from inside the VPC to interface endpoints"
+  security_group_rules = {
+    https_from_vpc = {
+      description = "HTTPS from the VPC"
+      cidr_blocks = [var.cidr]
+    }
+  }
 
   tags = var.tags
 }

@@ -112,6 +112,34 @@ run "gateway_endpoints_off" {
   }
 }
 
+run "interface_endpoints_opt_in" {
+  command = plan
+
+  variables {
+    interface_endpoints = ["ecr.api", "ecr.dkr", "sts"]
+  }
+
+  assert {
+    condition     = length(module.endpoints.endpoints) == 5
+    error_message = "Two gateway plus three interface endpoints."
+  }
+
+  assert {
+    condition     = contains(keys(local.interface_endpoints), "ecr_dkr")
+    error_message = "Interface endpoint keys use underscores."
+  }
+}
+
+run "rejects_full_service_name" {
+  command = plan
+
+  variables {
+    interface_endpoints = ["com.amazonaws.eu-west-1.sts"]
+  }
+
+  expect_failures = [var.interface_endpoints]
+}
+
 run "rejects_non_16_cidr" {
   command = plan
 
