@@ -61,3 +61,36 @@ module "vpc" {
 
   tags = var.tags
 }
+
+################################################################################
+# VPC endpoints
+#
+# Gateway endpoints for S3 and DynamoDB are free and take image layer pulls
+# (ECR stores layers in S3), backups and log shipping off the NAT gateways,
+# which bill per GB processed.
+################################################################################
+
+locals {
+  gateway_endpoints = var.enable_gateway_endpoints ? {
+    for svc in ["s3", "dynamodb"] : svc => {
+      service         = svc
+      service_type    = "Gateway"
+      route_table_ids = concat(module.vpc.private_route_table_ids, module.vpc.intra_route_table_ids)
+      tags            = { Name = "${var.name}-${svc}" }
+    }
+  } : {}
+}
+
+module "endpoints" {
+  source  = "terraform-aws-modules/vpc/aws//modules/vpc-endpoints"
+  version = "6.7.3"
+
+  create = length(local.gateway_endpoints) > 0
+
+  vpc_id    = module.vpc.vpc_id
+  endpoints = local.gateway_endpoints
+
+  create_security_group = false
+
+  tags = var.tags
+}

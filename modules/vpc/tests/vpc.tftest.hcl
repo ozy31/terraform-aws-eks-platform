@@ -85,6 +85,33 @@ run "discovery_tags_on_private_subnets" {
   }
 }
 
+run "gateway_endpoints_by_default" {
+  command = plan
+
+  assert {
+    condition     = toset(keys(local.gateway_endpoints)) == toset(["dynamodb", "s3"])
+    error_message = "S3 and DynamoDB gateway endpoints are created by default."
+  }
+
+  assert {
+    condition     = length(module.endpoints.endpoints) == 2
+    error_message = "Two gateway endpoints are planned."
+  }
+}
+
+run "gateway_endpoints_off" {
+  command = plan
+
+  variables {
+    enable_gateway_endpoints = false
+  }
+
+  assert {
+    condition     = length(module.endpoints.endpoints) == 0
+    error_message = "No endpoints when disabled."
+  }
+}
+
 run "rejects_non_16_cidr" {
   command = plan
 

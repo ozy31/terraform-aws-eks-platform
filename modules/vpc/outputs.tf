@@ -32,3 +32,8 @@ output "nat_public_ips" {
   description = "Elastic IPs of the NAT gateways. Useful for allow-listing egress at third parties."
   value       = module.vpc.nat_public_ips
 }
+
+output "vpc_endpoint_ids" {
+  description = "IDs of the VPC endpoints, keyed by service."
+  value       = { for k, v in module.endpoints.endpoints : k => v.id }
+}

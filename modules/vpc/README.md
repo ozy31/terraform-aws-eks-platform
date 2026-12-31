@@ -26,6 +26,7 @@ Three-AZ VPC for EKS, wrapping [`terraform-aws-modules/vpc/aws`](https://registr
 | `single_nat_gateway` | Use one shared NAT gateway instead of one per AZ. Cheaper, but an AZ outage takes down egress for the whole VPC. Recommended only for non-production. | `bool` | `false` | no |
 | `enable_flow_logs` | Ship VPC flow logs to a dedicated CloudWatch log group. | `bool` | `true` | no |
 | `flow_logs_retention_in_days` | Retention for the VPC flow log CloudWatch log group. | `number` | `30` | no |
+| `enable_gateway_endpoints` | Create S3 and DynamoDB gateway endpoints on the private and intra route tables. Free, and keeps ECR layer pulls and S3 traffic off the NAT gateways. | `bool` | `true` | no |
 | `tags` | Tags applied to every resource created by this module. | `map(string)` | `{}` | no |
 
 ### Outputs
@@ -39,3 +40,4 @@ Three-AZ VPC for EKS, wrapping [`terraform-aws-modules/vpc/aws`](https://registr
 | `public_subnet_ids` | Public subnet IDs (NAT gateways and internet-facing load balancers). |
 | `intra_subnet_ids` | Intra subnet IDs without internet routes (EKS control plane ENIs). |
 | `nat_public_ips` | Elastic IPs of the NAT gateways. Useful for allow-listing egress at third parties. |
+| `vpc_endpoint_ids` | IDs of the VPC endpoints, keyed by service. |

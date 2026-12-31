@@ -48,6 +48,12 @@ variable "flow_logs_retention_in_days" {
   default     = 30
 }
 
+variable "enable_gateway_endpoints" {
+  description = "Create S3 and DynamoDB gateway endpoints on the private and intra route tables. Free, and keeps ECR layer pulls and S3 traffic off the NAT gateways."
+  type        = bool
+  default     = true
+}
+
 variable "tags" {
   description = "Tags applied to every resource created by this module."
   type        = map(string)
