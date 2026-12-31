@@ -84,6 +84,7 @@ jobs:
           - modules/vpc
           - modules/eks
           - modules/karpenter
+          - modules/platform-addons
     steps:
       - uses: actions/checkout@v7
 
