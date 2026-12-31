@@ -379,6 +379,7 @@ trivy configuration scan. Accepted trivy findings are listed with reasons in
 
 - [EKS minor version upgrade](docs/runbooks/eks-upgrade.md)
 - [Pods stuck Pending / Karpenter not launching nodes](docs/runbooks/karpenter-pending-pods.md)
+- [One Availability Zone impaired](docs/runbooks/az-impairment.md)
 
 ## Related
 
