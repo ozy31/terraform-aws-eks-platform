@@ -435,6 +435,8 @@ trivy configuration scan. Accepted trivy findings are listed with reasons in
 | `enable_cluster_creator_admin_permissions` | Grant the identity running Terraform cluster-admin. Handy for bootstrap; prefer explicit admin_principal_arns for long-lived clusters. | `bool` | `false` | no |
 | `kms_key_administrators` | IAM ARNs allowed to administer the KMS key used for secrets envelope encryption. Defaults to the caller identity. | `list(string)` | `[]` | no |
 | `enable_network_policy` | Enforce Kubernetes NetworkPolicy with the VPC CNI network policy agent (eBPF). Without it, NetworkPolicy objects are accepted but ignored. | `bool` | `true` | no |
+| `support_type` | EKS upgrade policy: `STANDARD` (auto-upgrade when standard support ends) or `EXTENDED` (paid extended support). | `string` | `"STANDARD"` | no |
+| `zonal_shift_enabled` | Enable ARC zonal shift so traffic can be moved away from an impaired AZ. | `bool` | `true` | no |
 | `enabled_log_types` | Control plane log types shipped to CloudWatch. | `list(string)` | `["api", "audit", "authenticator"]` | no |
 | `cloudwatch_log_retention_in_days` | Retention for the control plane CloudWatch log group. | `number` | `90` | no |
 | `deletion_protection` | Enable EKS cluster deletion protection. Strongly recommended for production clusters. | `bool` | `false` | no |
