@@ -1,0 +1,19 @@
+# Two classes are enough for most clusters. When capacity is short (Karpenter is
+# still launching, or a NodePool hit its limit), the scheduler preempts batch pods
+# to place user-facing ones. Neither is globalDefault: workloads opt in.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: user-facing
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+description: Request-serving workloads (web, API, checkout).
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: batch
+value: 1000
+# Batch never evicts anything to get scheduled; it waits for capacity.
+preemptionPolicy: Never
+description: Jobs, reports and other work that can wait.
