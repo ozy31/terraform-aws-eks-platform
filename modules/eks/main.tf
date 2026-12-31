@@ -50,6 +50,10 @@ module "eks" {
 
   deletion_protection = var.deletion_protection
 
+  upgrade_policy = {
+    support_type = var.support_type
+  }
+
   # Access entries only; aws-auth ConfigMap is not used.
   authentication_mode                      = "API"
   enable_cluster_creator_admin_permissions = var.enable_cluster_creator_admin_permissions

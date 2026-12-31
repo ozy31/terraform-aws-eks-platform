@@ -132,3 +132,13 @@ run "allows_office_cidr" {
     endpoint_public_access_cidrs = ["203.0.113.0/24"]
   }
 }
+
+run "rejects_unknown_support_type" {
+  command = plan
+
+  variables {
+    support_type = "LTS"
+  }
+
+  expect_failures = [var.support_type]
+}

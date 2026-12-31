@@ -107,6 +107,21 @@ variable "system_node_group" {
   default = {}
 }
 
+variable "support_type" {
+  description = <<-EOT
+    EKS upgrade policy. STANDARD lets AWS auto-upgrade the control plane when standard support ends;
+    EXTENDED keeps the old version running for up to 12 more months at a much higher hourly price.
+    Default is STANDARD so a forgotten cluster does not quietly multiply its control plane bill.
+  EOT
+  type        = string
+  default     = "STANDARD"
+
+  validation {
+    condition     = contains(["STANDARD", "EXTENDED"], var.support_type)
+    error_message = "support_type must be STANDARD or EXTENDED."
+  }
+}
+
 variable "addon_versions" {
   description = "Optional pinned versions for EKS managed addons, keyed by addon name. Unpinned addons track the most recent version compatible with the cluster."
   type        = map(string)
