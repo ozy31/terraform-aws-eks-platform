@@ -142,3 +142,23 @@ run "rejects_unknown_support_type" {
 
   expect_failures = [var.support_type]
 }
+
+run "rejects_desired_above_max" {
+  command = plan
+
+  variables {
+    system_node_group = { desired_size = 5, max_size = 4 }
+  }
+
+  expect_failures = [var.system_node_group]
+}
+
+run "rejects_single_system_node" {
+  command = plan
+
+  variables {
+    system_node_group = { min_size = 1, desired_size = 1 }
+  }
+
+  expect_failures = [var.system_node_group]
+}

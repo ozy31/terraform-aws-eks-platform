@@ -105,6 +105,25 @@ variable "system_node_group" {
     taint_critical = optional(bool, true)
   })
   default = {}
+
+  validation {
+    condition = (
+      var.system_node_group.min_size <= var.system_node_group.desired_size &&
+      var.system_node_group.desired_size <= var.system_node_group.max_size
+    )
+    error_message = "system_node_group sizes must satisfy min_size <= desired_size <= max_size."
+  }
+
+  validation {
+    # CoreDNS and the Karpenter controller run two replicas here; one node would make both a single point of failure.
+    condition     = var.system_node_group.min_size >= 2
+    error_message = "system_node_group.min_size must be at least 2."
+  }
+
+  validation {
+    condition     = contains(["ON_DEMAND", "SPOT"], var.system_node_group.capacity_type)
+    error_message = "system_node_group.capacity_type must be ON_DEMAND or SPOT."
+  }
 }
 
 variable "support_type" {
