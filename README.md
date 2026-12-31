@@ -27,6 +27,8 @@ inside the cluster to Argo CD.
 - [Usage](#usage)
 - [Design decisions](#design-decisions)
 - [Development](#development)
+- [Testing](#testing)
+- [Runbooks](#runbooks)
 - [Module reference](#module-reference)
 
 ## Architecture
@@ -374,6 +376,28 @@ matrix over every module and the example, `terraform test` for the modules that 
 tests (mocked providers, so no AWS account is involved), tflint, `helm lint` on the local chart, and a
 trivy configuration scan. Accepted trivy findings are listed with reasons in
 `.trivyignore`.
+
+## Testing
+
+Each module has plan-only `terraform test` suites under `modules/*/tests/` that run
+against mocked providers: no AWS account, credentials or cluster involved (38 runs
+across the four modules).
+
+What they cover:
+
+- **Layout and defaults:** subnet CIDRs per tier, NAT per AZ vs single, gateway
+  endpoints on by default, discovery tags, access entries per principal.
+- **Input contracts:** every validation rule has a run that expects it to fail
+  (non-/16 CIDR, world-open API, `1.34.2` instead of `1.34`, `30d` durations,
+  node group sizes, inverted image GC thresholds).
+- **Rendered values:** what Terraform hands to Helm (Karpenter controller placement,
+  NodePool budgets, kubelet settings, Load Balancer Controller region/VPC,
+  external-dns owner ID, Argo CD root app path), decoded with `yamldecode`.
+
+What they do not cover: anything AWS or Kubernetes decides at apply time (IAM
+policy correctness, addon version compatibility, whether Karpenter accepts the
+rendered NodePool). Those are covered by the upstream modules' own tests, `helm
+lint`/`kubeconform` in CI, and by applying to `dev` first.
 
 ## Runbooks
 
