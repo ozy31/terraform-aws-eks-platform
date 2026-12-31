@@ -115,3 +115,31 @@ run "rejects_unknown_os" {
 
   expect_failures = [var.node_os]
 }
+
+run "rejects_day_unit" {
+  command = plan
+
+  variables {
+    expire_after = "30d"
+  }
+
+  expect_failures = [var.expire_after]
+}
+
+run "allows_never_expire" {
+  command = plan
+
+  variables {
+    expire_after = "Never"
+  }
+}
+
+run "rejects_bare_number" {
+  command = plan
+
+  variables {
+    consolidate_after = "60"
+  }
+
+  expect_failures = [var.consolidate_after]
+}

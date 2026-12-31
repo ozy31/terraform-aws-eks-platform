@@ -105,12 +105,22 @@ variable "consolidate_after" {
   description = "How long a node must be consolidatable before Karpenter acts on it."
   type        = string
   default     = "1m"
+
+  validation {
+    condition     = can(regex("^([0-9]+h)?([0-9]+m)?([0-9]+s)?$", var.consolidate_after)) && var.consolidate_after != ""
+    error_message = "consolidate_after must be a Go duration such as \"30s\", \"1m\" or \"1h30m\"."
+  }
 }
 
 variable "expire_after" {
   description = "Maximum node lifetime; forces regular node rotation onto fresh AMIs."
   type        = string
   default     = "720h"
+
+  validation {
+    condition     = (var.expire_after == "Never" || (can(regex("^([0-9]+h)?([0-9]+m)?([0-9]+s)?$", var.expire_after)) && var.expire_after != ""))
+    error_message = "expire_after must be a Go duration such as \"720h\", or \"Never\"."
+  }
 }
 
 variable "disruption_budgets" {
