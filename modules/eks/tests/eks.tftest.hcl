@@ -102,3 +102,33 @@ run "bottlerocket_data_device" {
     error_message = "Bottlerocket keeps container data on /dev/xvdb."
   }
 }
+
+run "rejects_patch_version" {
+  command = plan
+
+  variables {
+    kubernetes_version = "1.34.2"
+  }
+
+  expect_failures = [var.kubernetes_version]
+}
+
+run "rejects_world_open_api" {
+  command = plan
+
+  variables {
+    endpoint_public_access       = true
+    endpoint_public_access_cidrs = ["0.0.0.0/0"]
+  }
+
+  expect_failures = [var.endpoint_public_access_cidrs]
+}
+
+run "allows_office_cidr" {
+  command = plan
+
+  variables {
+    endpoint_public_access       = true
+    endpoint_public_access_cidrs = ["203.0.113.0/24"]
+  }
+}

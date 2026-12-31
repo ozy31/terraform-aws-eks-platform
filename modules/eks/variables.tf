@@ -7,6 +7,11 @@ variable "kubernetes_version" {
   description = "Kubernetes minor version for the control plane and the system node group, e.g. \"1.34\"."
   type        = string
   default     = "1.34"
+
+  validation {
+    condition     = can(regex("^1\\.[0-9]{2}$", var.kubernetes_version))
+    error_message = "kubernetes_version must be a minor version such as \"1.34\" (no patch, no \"v\" prefix)."
+  }
 }
 
 variable "vpc_id" {
@@ -32,9 +37,14 @@ variable "endpoint_public_access" {
 }
 
 variable "endpoint_public_access_cidrs" {
-  description = "CIDRs allowed to reach the public API endpoint when endpoint_public_access is true."
+  description = "CIDRs allowed to reach the public API endpoint when endpoint_public_access is true. 0.0.0.0/0 is rejected: list office/VPN egress ranges instead."
   type        = list(string)
   default     = []
+
+  validation {
+    condition     = alltrue([for c in var.endpoint_public_access_cidrs : can(cidrnetmask(c)) && c != "0.0.0.0/0"])
+    error_message = "endpoint_public_access_cidrs must be valid IPv4 CIDRs and must not contain 0.0.0.0/0."
+  }
 }
 
 variable "admin_principal_arns" {
