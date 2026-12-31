@@ -1,0 +1,104 @@
+# Plan-only tests with mocked providers: no credentials, no account, nothing created.
+
+mock_provider "aws" {
+  mock_data "aws_iam_policy_document" {
+    defaults = {
+      json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
+    }
+  }
+
+  mock_data "aws_partition" {
+    defaults = {
+      partition  = "aws"
+      dns_suffix = "amazonaws.com"
+    }
+  }
+
+  mock_data "aws_caller_identity" {
+    defaults = {
+      account_id = "111122223333"
+      arn        = "arn:aws:iam::111122223333:role/terraform"
+    }
+  }
+
+  mock_data "aws_iam_session_context" {
+    defaults = {
+      issuer_arn = "arn:aws:iam::111122223333:role/terraform"
+    }
+  }
+}
+
+mock_provider "tls" {}
+mock_provider "time" {}
+mock_provider "cloudinit" {}
+mock_provider "null" {}
+
+variables {
+  cluster_name = "test-eks"
+  vpc_id       = "vpc-0123456789abcdef0"
+  subnet_ids   = ["subnet-aaaa", "subnet-bbbb", "subnet-cccc"]
+
+  admin_principal_arns    = ["arn:aws:iam::111122223333:role/platform-admin"]
+  readonly_principal_arns = ["arn:aws:iam::111122223333:role/developer", "arn:aws:iam::111122223333:role/oncall"]
+}
+
+run "access_entries_from_principal_lists" {
+  command = plan
+
+  assert {
+    condition     = length(local.admin_access_entries) == 1 && length(local.readonly_access_entries) == 2
+    error_message = "One access entry per principal."
+  }
+
+  assert {
+    condition = alltrue([
+      for e in values(local.admin_access_entries) :
+      e.policy_associations.admin.policy_arn == "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+    ])
+    error_message = "Admin principals get AmazonEKSClusterAdminPolicy."
+  }
+
+  assert {
+    condition = alltrue([
+      for e in values(local.readonly_access_entries) :
+      e.policy_associations.view.policy_arn == "arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy"
+    ])
+    error_message = "Read-only principals get AmazonEKSViewPolicy."
+  }
+}
+
+run "no_principals_no_entries" {
+  command = plan
+
+  variables {
+    admin_principal_arns    = []
+    readonly_principal_arns = []
+  }
+
+  assert {
+    condition     = length(local.admin_access_entries) + length(local.readonly_access_entries) == 0
+    error_message = "Empty principal lists must not create access entries."
+  }
+}
+
+run "al2023_data_device" {
+  command = plan
+
+  assert {
+    condition     = local.system_ng_data_device == "/dev/xvda"
+    error_message = "AL2023 keeps container data on the root volume."
+  }
+}
+
+run "bottlerocket_data_device" {
+  command = plan
+
+  variables {
+    system_node_group = { ami_type = "BOTTLEROCKET_x86_64" }
+  }
+
+  assert {
+    condition     = local.system_ng_data_device == "/dev/xvdb"
+    error_message = "Bottlerocket keeps container data on /dev/xvdb."
+  }
+}
